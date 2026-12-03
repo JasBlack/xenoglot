@@ -3,7 +3,7 @@
   "version": "2.8.1",
   "private": true,
   "description": "Build a new spoken language on English grammar, in the browser.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": { "test": "node tests/smoke.mjs", "test:models": "node tests/models.mjs" },
   "devDependencies": { "playwright": "^1.48.0" }
 }

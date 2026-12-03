@@ -84,4 +84,4 @@ Everything runs in the browser: synthesis (Web Audio API and onnxruntime-web), w
 
 ## Licence
 
-MIT © Jas Black
+[MIT with the Commons Clause](LICENSE) © Jas Black: free to use, including on commercial work, but not to be sold or built into a paid product.
