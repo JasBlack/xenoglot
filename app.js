@@ -618,7 +618,7 @@ function speakBusy(msg){ busyMsg=msg||''; const k=$('#tSpeak'); if(!k) return; k
 function speakKey(on){ const k=$('#tSpeak'); if(!k||busyMsg) return; k.innerHTML=on?'&#x25A0; stop':'&#x25B6; speak'; k.classList.toggle('playing',on); }
 function applyHead(){ if(!head) return; if(headSeed!==L.head){ headSeed=L.head; head.setSeed(L.head>>>0); $('#headCanvas').dataset.seed=String(L.head>>>0); } head.setInfo({name:L.name||'', creature:creatureName()}); }
 /* the creature's own name: a word in its language, fixed by the language and the head */
-function creatureName(){ try{ return cap(makeWord(rngFrom(hash(L.seed+'|creature|'+(L.head>>>0))), 2)); }catch(e){ return ''; } }
+function creatureName(){ if(L.cname) return L.cname; try{ return cap(makeWord(rngFrom(hash(L.seed+'|creature|'+(L.head>>>0))), 2)); }catch(e){ return ''; } }
 function stopAudio(){ if(head) head.stop(); $('#ledVoice').classList.remove('on'); speakKey(false); if(playing){ try{ playing.src.stop(); }catch(e){} cancelAnimationFrame(playing.raf); const p=playing; playing=null; p.done&&p.done(); } }
 let speechMute=false;
 function play(buf, canvas, alsoTo, onEnd){
@@ -1268,10 +1268,10 @@ function randomLanguage(){
   const vPool=['a','a','i','i','u','u','e','e','o','o','ë','ä','y','ö','ů']; const nv=4+Math.floor(r()*4); const vs=new Set(['a','i','u']); while(vs.size<nv) vs.add(pick(r,vPool));
   const cPool='t t k k m m n n s s l l p p d d g b r r j j w h v z š f ŋ x ř ž þ q ł c ʔ'.split(' '); const nc=8+Math.floor(r()*10);
   const cs=new Set(['t','k','m','n'].filter(()=>r()<.85)); while(cs.size<nc) cs.add(pick(r,cPool));
-  const keep={head:L.head, engine:L.engine, voice:{...L.voice}};   // the creature stays: same head, same voice. Only its language changes.
+  const keep={head:L.head, engine:L.engine, voice:{...L.voice}, cname:L.cname};   // the creature stays: same head, same voice. Only its language changes.
   L={ name:'', seed:Math.floor(r()*1e6), inv:[...vs,...cs], onset:.75+r()*.25, coda:r()*.4, cluster:r()<.6?0:r()*.2, maxSyl:3+Math.floor(r()*2),
     voice:keep.voice, engine:keep.engine, accent:makeAccent(r),
-    style:pick(r,Object.keys(STYLES)), pen:pick(r,['round','nib','brush','hair']), weird:+(r()*.7).toFixed(2), slant:+((r()-.5)*.5).toFixed(2), gseed:Math.floor(r()*4294967295), weight:+(5+r()*9).toFixed(1), glyphs:{}, lexicon:{}, head:keep.head };
+    style:pick(r,Object.keys(STYLES)), pen:pick(r,['round','nib','brush','hair']), weird:+(r()*.7).toFixed(2), slant:+((r()-.5)*.5).toFixed(2), gseed:Math.floor(r()*4294967295), weight:+(5+r()*9).toFixed(1), glyphs:{}, lexicon:{}, head:keep.head }; if(keep.cname) L.cname=keep.cname;
   L.onset=+L.onset.toFixed(2); L.coda=+L.coda.toFixed(2); L.cluster=+L.cluster.toFixed(2);
   wordCache=new Map(); L.name=cap(root('our language people').slice(0,9)) || 'Unnamed';
   genAlphabet(false);
@@ -1303,7 +1303,30 @@ async function useLang(o,{recsObj=null,fresh=false}={}){
 function renderLib(){ const sel=$('#libSel'); if(!sel) return; const items=Object.values(lib.langs).sort((a,b)=>(b.updated||0)-(a.updated||0));
   sel.innerHTML=items.map(l=>`<option value="${esc(l.id)}"${l.id===L.id?' selected':''}>${esc(l.name||'unnamed')} · ${l.inv.length} sounds</option>`).join('');
   $('#libCount').textContent=items.length+' saved'; }
-$('#libSel').addEventListener('change',e=>{ const o=lib.langs[e.target.value]; if(o) useLang(o).then(()=>toast('Switched to '+L.name)); });
+$('#libSel').addEventListener('change',e=>{ const o=lib.langs[e.target.value]; if(!o) return;
+  const mine=$('#libWithCre').checked?null:{head:L.head, engine:L.engine, voice:{...L.voice}, cname:L.cname||creatureName()};   /* off: the creature you have now learns the language */
+  useLang(mine?{...o,...mine}:o).then(()=>toast(mine?`${L.cname} now speaks ${L.name}`:'Switched to '+L.name)); });
+$('#libKeep').addEventListener('click',()=>{ delete L.auto; saveLangNow(); toast(`${L.name||'This language'} is saved in your library`); });
+/* creatures: a head, a voice engine and a voice character, kept apart from languages so any creature can speak any language */
+const CRE_KEY='xenoglot-v1-creatures'; let cres={};
+try{ const o=JSON.parse(store.get(CRE_KEY)||'null'); if(o&&typeof o==='object') cres=o; }catch(e){}
+const creOf=()=>({head:L.head>>>0, engine:L.engine||'synth', voice:{...L.voice}});
+const sameCre=(a,b)=>a.head===b.head&&a.engine===b.engine&&JSON.stringify(a.voice)===JSON.stringify(b.voice);
+function renderCres(){ const sel=$('#creSel'); const items=Object.values(cres).sort((a,b)=>(b.saved||0)-(a.saved||0)); const cur=creOf();
+  sel.innerHTML=items.length?items.map(c=>`<option value="${esc(c.id)}"${sameCre(c,cur)?' selected':''}>${esc(c.name||'unnamed')} · ${esc(NATURAL[c.engine]?NATURAL[c.engine].label:'origin')}</option>`).join(''):'<option value="">none saved yet</option>';
+  sel.disabled=!items.length; $('#creUse').disabled=$('#creDel').disabled=!items.length; $('#creCount').textContent=items.length?items.length+' saved':''; }
+$('#creSave').addEventListener('click',()=>{ const c=creOf(), name=creatureName()||'Creature'; const had=Object.values(cres).find(x=>sameCre(x,c));
+  const id=had?had.id:newId(); cres[id]={...c, id, name, saved:Date.now()}; L.cname=name;
+  if(!store.set(CRE_KEY,JSON.stringify(cres))) toast('This browser’s storage is full.'); else toast(had?`${name} is already saved`:`${name} is saved. Pick it under my creatures to have it speak any language`); renderCres(); saveLang(); });
+function useCre(c){ if(!c) return; stopAudio(); L.head=c.head>>>0; L.voice={...L.voice,...c.voice}; L.engine=NATURAL[c.engine]?c.engine:'synth'; L.cname=c.name; tBuf=null;
+  applyHead(); syncSliders(); renderEngine(); saveLang(); renderCres(); toast(`${c.name} now speaks ${L.name}`); playSample(); }
+$('#creUse').addEventListener('click',()=>useCre(cres[$('#creSel').value]));
+$('#creSel').addEventListener('change',e=>useCre(cres[e.target.value]));
+let creArm=0;
+$('#creDel').addEventListener('click',e=>{ const b=e.currentTarget, c=cres[$('#creSel').value]; if(!c) return;
+  if(Date.now()>creArm){ creArm=Date.now()+3000; b.textContent='really delete?'; setTimeout(()=>{ b.textContent='delete'; },3000); return; }
+  creArm=0; b.textContent='delete'; delete cres[c.id]; store.set(CRE_KEY,JSON.stringify(cres)); renderCres(); toast(c.name+' deleted. The languages it spoke keep their own copy'); });
+renderCres();
 $('#libDup').addEventListener('click',async()=>{ const rc=Object.fromEntries(Object.entries(recs).map(([k,v])=>[k,v.b64])); await useLang({...L,name:(L.name||'Unnamed')+' 2'},{fresh:true,recsObj:rc}); toast('Made a copy: '+L.name); });
 let delArm=0;
 $('#libDel').addEventListener('click',async e=>{ const b=e.currentTarget;
@@ -1355,7 +1378,7 @@ document.addEventListener('drop',e=>{ document.body.classList.remove('dropping')
 
 /* ---------- the monitor: a new head, and video of it speaking, recorded straight off the screen ---------- */
 // a new creature: another head and another voice character, speaking the same language
-$('#headNew').addEventListener('click',()=>{ const r=rngFrom(Math.random()*4e9); L.head=Math.floor(r()*4294967295); L.voice=randomVoice(r); tBuf=null; applyHead(); syncSliders(); saveLang(); playSample(); });
+$('#headNew').addEventListener('click',()=>{ const r=rngFrom(Math.random()*4e9); L.head=Math.floor(r()*4294967295); L.voice=randomVoice(r); delete L.cname; tBuf=null; applyHead(); syncSliders(); saveLang(); playSample(); });
 // H.264 + AAC in .mp4 plays everywhere (phones, WhatsApp, Instagram); browsers without that encoder fall back to .webm
 const VIDEO_TYPES=[['video/mp4;codecs="avc1.42E01E,mp4a.40.2"','mp4'],['video/mp4;codecs="avc1.640028,mp4a.40.2"','mp4'],['video/webm;codecs=vp9,opus','webm'],['video/webm;codecs=vp8,opus','webm'],['video/webm','webm'],['video/mp4','mp4']];
 const canShareFile=f=>{ try{ return !!navigator.canShare && navigator.canShare({files:[f]}); }catch(e){ return false; } };

@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Mono:wght@400;500;600&family=Charis+SIL:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-ui="dark" data-tool="xenoglot" data-version="2.8.2">
+<body data-ui="dark" data-tool="xenoglot" data-version="2.9.0">
 <header class="topbar">
   <div class="brandbox"><span class="brand">XENOGLOT</span><span class="brand-ver"></span></div>
   <nav class="steps" aria-label="Sections">
@@ -109,12 +109,16 @@
   <section class="centre">
     <section class="panel langpanel" id="langMore">
       <h2><span>library</span><span id="libCount"></span></h2>
+      <div class="kgrid"><button type="button" class="key primary" id="libKeep" title="Keep this language in your library (one the page made up is replaced next time unless you keep it)">save language</button><button type="button" class="key primary" id="creSave" title="Keep this creature: its head, voice and character. Put it on any language later">save creature</button></div>
       <div class="control"><label class="control-top" for="libSel"><span>my languages</span></label><select id="libSel" aria-label="My languages"></select></div>
+      <div class="chips"><label class="chip lp" title="On: the language comes with the creature saved with it. Off: your current creature learns it"><input id="libWithCre" type="checkbox" checked>with its own creature</label></div>
       <div class="kgrid"><button type="button" class="key" id="libDup" title="Make a copy to experiment on">duplicate</button><button type="button" class="key" id="libDel" title="Delete this language from this browser">delete</button></div>
+      <div class="control"><label class="control-top" for="creSel"><span>my creatures</span><em id="creCount"></em></label><select id="creSel" aria-label="My creatures"></select></div>
+      <div class="kgrid"><button type="button" class="key" id="creUse" title="Put this creature on the current language">use creature</button><button type="button" class="key" id="creDel" title="Delete this creature from this browser">delete</button></div>
       <div class="kgrid3"><button type="button" class="key primary" id="btnShare" title="Copy a link that holds this whole language">share link</button><button type="button" class="key" id="btnSave" title="Save as a .json file, including your recorded voice">save file</button><button type="button" class="key" id="btnLoad" title="Open a .json language file">open file</button></div>
       <input id="shareOut" type="text" readonly hidden aria-label="Share link">
       <div id="exWrap" class="sub" hidden><span class="label">examples</span><div class="chips" id="exList"></div></div>
-      <p class="hint">languages save in this browser as you work. a share link or a file moves one elsewhere. drop a .json anywhere to open it.</p>
+      <p class="hint">languages and creatures save in this browser. pick a creature to have it speak the current language. a share link or a file moves one elsewhere. drop a .json anywhere to open it.</p>
     </section>
 
 <!-- SPEAK -->
