@@ -616,7 +616,9 @@ let busyMsg='';
 function speakBusy(msg){ busyMsg=msg||''; const k=$('#tSpeak'); if(!k) return; k.classList.toggle('busy',!!busyMsg);
   if(busyMsg) k.innerHTML=`<span class="spin" aria-hidden="true"></span> ${esc(busyMsg)}`; else speakKey(!!playing); }
 function speakKey(on){ const k=$('#tSpeak'); if(!k||busyMsg) return; k.innerHTML=on?'&#x25A0; stop':'&#x25B6; speak'; k.classList.toggle('playing',on); }
-function applyHead(){ if(!head) return; if(headSeed!==L.head){ headSeed=L.head; head.setSeed(L.head>>>0); $('#headCanvas').dataset.seed=String(L.head>>>0); } head.setInfo({name:L.name||''}); }
+function applyHead(){ if(!head) return; if(headSeed!==L.head){ headSeed=L.head; head.setSeed(L.head>>>0); $('#headCanvas').dataset.seed=String(L.head>>>0); } head.setInfo({name:L.name||'', creature:creatureName()}); }
+/* the creature's own name: a word in its language, fixed by the language and the head */
+function creatureName(){ try{ return cap(makeWord(rngFrom(hash(L.seed+'|creature|'+(L.head>>>0))), 2)); }catch(e){ return ''; } }
 function stopAudio(){ if(head) head.stop(); $('#ledVoice').classList.remove('on'); speakKey(false); if(playing){ try{ playing.src.stop(); }catch(e){} cancelAnimationFrame(playing.raf); const p=playing; playing=null; p.done&&p.done(); } }
 let speechMute=false;
 function play(buf, canvas, alsoTo, onEnd){
@@ -1243,7 +1245,7 @@ async function playSample(){ if(playSample.busy) return; playSample.busy=true; c
   catch(e){ toast(e&&e.message||'The sample didn’t play.'); }
   finally { playSample.busy=false; k.innerHTML=was; } }
 $('#vTry').addEventListener('click',playSample);
-function syncSliders(){ renderAccent(); applyLang(); SL.forEach(([i,o,get,,f])=>{ $(i).value=get(); $(o).textContent=f(get()); setPct($(i)); }); markChip($('#gStyle'),L.style); markChip($('#gPen'),L.pen); renderEngine(); markChip($('#vPreset'),presetOf()); sideLcd(); $('#langName').value=L.name; $('#fontName').value=L.name+' Script'; $('#gId').textContent='Alphabet #'+(L.gseed>>>0).toString(36).toUpperCase(); }
+function syncSliders(){ renderAccent(); applyLang(); SL.forEach(([i,o,get,,f])=>{ $(i).value=get(); $(o).textContent=f(get()); setPct($(i)); }); markChip($('#gStyle'),L.style); markChip($('#gPen'),L.pen); renderEngine(); markChip($('#vPreset'),presetOf()); sideLcd(); $('#langName').value=L.name; $('#fontName').value=L.name+' Script';  }
 
 /* ---------- state changes ---------- */
 let rerenderT=0;

@@ -564,7 +564,7 @@ function create(canvas, opts) {
     // read-outs, drawn on the screen itself so a recording carries them
     ctx.globalCompositeOperation = 'source-over'; const mono = (px, wt = 500) => `${wt} ${px * dpr}px "IBM Plex Mono", ui-monospace, monospace`, pad = 12 * dpr;
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = mono(9, 600); ctx.fillStyle = 'rgba(146,147,153,1)';
-    if (!plate) ctx.fillText((info.name || '').toUpperCase().split('').join(' '), pad, pad); ctx.font = mono(8); if (!plate) ctx.fillText('head ' + (d.seed >>> 0).toString(36).toUpperCase() + ' · ' + d.mood, pad, pad + 14 * dpr);
+    if (!plate) ctx.fillText((info.name || '').toUpperCase().split('').join(' '), pad, pad); ctx.font = mono(8); if (!plate) ctx.fillText((info.creature || 'head ' + (d.seed >>> 0).toString(36).toUpperCase()) + ' · ' + d.mood, pad, pad + 14 * dpr);
     if (plate !== 'subs') { const live = speech && amp > .03, half = (short ? 13 : 23) * dpr, k = half / 32, ox = W - pad - half, oy = pad + half, P = (x, y) => [ox + x * k, oy + y * k];
       // the JAS.BLACK mark, made of the same stuff as the creature: a disc of its starfield skin, arms of its glowing line, a void eye with one star.
       // The arms curl and sway with the voice, the star looks where the creature looks, and the eye blinks now and then.
