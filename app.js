@@ -1030,7 +1030,7 @@ if(canShareFiles && !(window.claude && window.claude.use)){ $('#tShare').hidden=
 if(window.claude && window.claude.use){ $('#tSaveMp3').hidden=true; $('#dSaveMp3').hidden=true; $('#tSaveAudio').textContent='save audio'; $('#dSave').textContent='save audio'; }
 $('#tCopy').addEventListener('click',()=>{ const s=romanText(); navigator.clipboard.writeText(s).then(()=>toast('Copied'),()=>{ const r=document.createRange(); r.selectNodeContents($('#outRoman')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Selected. Press Ctrl+C or ⌘C to copy.'); }); });
 $('#tSaveTxt').addEventListener('click',()=>saveFile(slug(L.name)+'.txt', `${L.name}\n\n${romanText()}\n\nIPA: ${$('#outIpa').textContent}\n\nEnglish:\n${$('#enText').value}\n`));
-['#enText','#keepNames',...$$('input[name=dir]').map(x=>x)].forEach(s=>(typeof s==='string'?$(s):s).addEventListener('input',()=>{ renderTranslate(); store.set('xenoglot-v1-text',$('#enText').value); }));
+['#enText','#keepNames',...$$('input[name=dir]').map(x=>x)].forEach(s=>(typeof s==='string'?$(s):s).addEventListener('input',()=>{ renderTranslate(); store.set('xenoglot-v2-text',$('#enText').value); }));
 
 /* ---------- UI: audio conversion ---------- */
 let track=null, dBuf=null;
@@ -1481,8 +1481,8 @@ document.addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) retu
 
 /* ---------- boot ---------- */
 $('#e44').innerHTML=ENG44.map(([i,w])=>`<div><span class="ipa">${i}</span><span>${w}</span></div>`).join('');
-const START_TEXT='I have created a new alien language, and it is quite easy to understand, you just have to listen clearly.';   // what the creature says until you type something
-$('#enText').value=store.get('xenoglot-v1-text')||START_TEXT;
+const START_TEXT='Hello friend of Jas Black, I am an alien speaking a completely new language.';   // what the creature says until you type something
+$('#enText').value=store.get('xenoglot-v2-text')||START_TEXT;
 (async()=>{
   readLib();
   const shared=new URLSearchParams(location.search).get('l');
